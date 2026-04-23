@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Être - Flashcards</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #f0fafa;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1.5rem;
+      gap: 1.25rem;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 4px 24px rgba(29,101,105,0.10);
+      max-width: 400px;
+      width: 100%;
+    }
+    h1 { font-size: 20px; font-weight: 900; color: #1D6569; }
+    .progress { font-size: 13px; font-weight: 700; color: #888; }
+    .card-outer { width: 320px; height: 210px; perspective: 900px; cursor: pointer; }
+    .card-inner {
+      width: 100%; height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(.4,0,.2,1);
+    }
+    .card-inner.flipped { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute; inset: 0;
+      border-radius: 20px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      border: 2.5px solid rgba(255,255,255,0.7);
+      box-shadow: 0 6px 24px rgba(100,100,180,0.13);
+    }
+    .card-back { transform: rotateY(180deg); }
+    .scene {
+      position: absolute; inset: 0;
+      border-radius: 18px;
+      background: linear-gradient(170deg, #b8e8ff 0%, #d4f0ff 55%, #e8f8e0 100%);
+    }
+    .card-label {
+      position: relative; z-index: 2;
+      font-size: 52px; font-weight: 900; color: #2a5fa0;
+      text-shadow: 0 2px 8px rgba(255,255,255,0.7);
+      letter-spacing: -1px;
+    }
+    .card-sublabel {
+      position: relative; z-index: 2;
+      font-size: 14px; font-weight: 700; color: #5a8abf;
+      margin-top: 6px; text-align: center;
+    }
+    .card-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+    .hint { font-size: 12px; font-weight: 700; color: #aaa; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .btn {
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px; font-weight: 800;
+      padding: 8px 18px; border-radius: 10px;
+      border: 2px solid #B9E3E7;
+      background: transparent; color: #1D6569; cursor: pointer;
+    }
+    .btn:hover { background: #EAF7F8; }
+    .btn.active { background: #FACB1A; border-color: #FACB1A; color: #1D6569; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Le verbe être</h1>
+  <div class="progress" id="progress">Card 1 of 6</div>
+
+  <div class="card-outer" onclick="flipCard()">
+    <div class="card-inner" id="cardInner">
+      <div class="card-face card-front">
+        <div class="scene" id="sceneFront"></div>
+        <div class="card-content">
+          <div class="card-label" id="frontText">je</div>
+          <div class="card-sublabel">être</div>
+        </div>
+      </div>
+      <div class="card-face card-back">
+        <div class="scene" id="sceneBack"></div>
+        <div class="card-content">
+          <div class="card-label" id="backText">suis</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint">Click card, Space, or Enter to flip &nbsp;·&nbsp; Arrow keys to navigate</p>
+
+  <div class="controls">
+    <button class="btn" onclick="prevCard()">← Prev</button>
+    <button class="btn" id="shuffleBtn" onclick="toggleShuffle()">Shuffle</button>
+    <button class="btn" onclick="nextCard()">Next →</button>
+  </div>
+</div>
+
+<script>
+const cards = [
+  { front: 'je',             back: 'suis' },
+  { front: 'tu',             back: 'es' },
+  { front: 'il / elle / on', back: 'est' },
+  { front: 'nous',           back: 'sommes' },
+  { front: 'vous',           back: 'êtes' },
+  { front: 'ils / elles',    back: 'sont' },
+];
+
+let deck = [...cards];
+let idx = 0;
+let flipped = false;
+let shuffled = false;
+
+function buildScene(svgEl) {
+  svgEl.innerHTML = '';
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 320 210');
+  svg.setAttribute('width', '320'); svg.setAttribute('height', '210');
+  svg.style.position = 'absolute'; svg.style.inset = '0'; svg.style.opacity = '0.15';
+
+  const colors = ['#ff4444','#ff9922','#ffdd00','#44cc44','#2299ff','#7744ee','#dd44bb'];
+  colors.forEach((c, i) => {
+    const arc = document.createElementNS(ns, 'path');
+    const rr = 220 - i * 14;
+    arc.setAttribute('d', `M ${160 - rr} 195 A ${rr} ${rr} 0 0 1 ${160 + rr} 195`);
+    arc.setAttribute('stroke', c); arc.setAttribute('stroke-width', '11');
+    arc.setAttribute('fill', 'none'); arc.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(arc);
+  });
+
+  const sunG = document.createElementNS(ns, 'g');
+  sunG.setAttribute('transform', 'translate(258, 38)');
+  for (let a = 0; a < 8; a++) {
+    const ray = document.createElementNS(ns, 'line');
+    const rad = (a / 8) * Math.PI * 2;
+    ray.setAttribute('x1', Math.cos(rad) * 18); ray.setAttribute('y1', Math.sin(rad) * 18);
+    ray.setAttribute('x2', Math.cos(rad) * 26); ray.setAttribute('y2', Math.sin(rad) * 26);
+    ray.setAttribute('stroke', '#FFD700'); ray.setAttribute('stroke-width', '3');
+    ray.setAttribute('stroke-linecap', 'round');
+    sunG.appendChild(ray);
+  }
+  const sunCirc = document.createElementNS(ns, 'circle');
+  sunCirc.setAttribute('r', '16'); sunCirc.setAttribute('fill', '#FFE033');
+  sunG.appendChild(sunCirc);
+  const smile = document.createElementNS(ns, 'path');
+  smile.setAttribute('d', 'M -6 4 Q 0 9 6 4');
+  smile.setAttribute('stroke', '#c8860a'); smile.setAttribute('stroke-width', '2');
+  smile.setAttribute('fill', 'none'); smile.setAttribute('stroke-linecap', 'round');
+  sunG.appendChild(smile);
+  [-4, 4].forEach(ex => {
+    const eye = document.createElementNS(ns, 'circle');
+    eye.setAttribute('cx', ex); eye.setAttribute('cy', -2); eye.setAttribute('r', '2');
+    eye.setAttribute('fill', '#c8860a');
+    sunG.appendChild(eye);
+  });
+  svg.appendChild(sunG);
+
+  function cloud(cx, cy, scale) {
+    const g = document.createElementNS(ns, 'g');
+    g.setAttribute('transform', `translate(${cx},${cy}) scale(${scale})`);
+    [{x:0,y:0,r:18},{x:16,y:-8,r:14},{x:-16,y:-6,r:13},{x:30,y:2,r:12},{x:-28,y:2,r:11}].forEach(p => {
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', p.r);
+      c.setAttribute('fill', 'white'); g.appendChild(c);
+    });
+    svg.appendChild(g);
+  }
+  cloud(52, 40, 1); cloud(200, 22, 0.75); cloud(20, 80, 0.6);
+  svgEl.appendChild(svg);
+}
+
+function render() {
+  const card = deck[idx];
+  document.getElementById('frontText').textContent = card.front;
+  document.getElementById('backText').textContent = card.back;
+  document.getElementById('progress').textContent = `Card ${idx + 1} of ${deck.length}`;
+  flipped = false;
+  document.getElementById('cardInner').classList.remove('flipped');
+}
+
+function flipCard() {
+  flipped = !flipped;
+  document.getElementById('cardInner').classList.toggle('flipped', flipped);
+}
+
+function nextCard() { idx = (idx + 1) % deck.length; render(); }
+function prevCard() { idx = (idx - 1 + deck.length) % deck.length; render(); }
+
+function toggleShuffle() {
+  shuffled = !shuffled;
+  const btn = document.getElementById('shuffleBtn');
+  if (shuffled) {
+    deck = [...cards];
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    btn.textContent = 'In Order';
+    btn.classList.add('active');
+  } else {
+    deck = [...cards];
+    btn.textContent = 'Shuffle';
+    btn.classList.remove('active');
+  }
+  idx = 0;
+  render();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+  if (e.key === 'ArrowRight') nextCard();
+  if (e.key === 'ArrowLeft') prevCard();
+});
+
+buildScene(document.getElementById('sceneFront'));
+buildScene(document.getElementById('sceneBack'));
+render();
+</script>
+</body>
+</html>
