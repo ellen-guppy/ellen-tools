@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tell the Time!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #f0fafa;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .quiz-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1.5rem;
+      gap: 1.25rem;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 4px 24px rgba(29,101,105,0.10);
+      max-width: 380px;
+      width: 100%;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 900;
+      color: #1D6569;
+      letter-spacing: -0.3px;
+    }
+    .clock-outer { position: relative; width: 290px; height: 290px; }
+    .clock-svg { width: 100%; height: 100%; }
+    .controls { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; width: 100%; }
+    .input-row { display: flex; gap: 8px; width: 100%; }
+    .time-input {
+      flex: 1;
+      font-family: 'Nunito', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 10px 14px;
+      border: 2px solid #B9E3E7;
+      border-radius: 12px;
+      background: white;
+      color: #1D6569;
+      outline: none;
+      text-align: center;
+    }
+    .time-input:focus { border-color: #45BFB4; }
+    .check-btn {
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 10px 22px;
+      border-radius: 12px;
+      border: none;
+      background: #1D6569;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+      white-space: nowrap;
+    }
+    .check-btn:hover { background: #45BFB4; }
+    .check-btn:active { transform: scale(0.96); }
+    .feedback {
+      font-size: 18px;
+      font-weight: 800;
+      min-height: 28px;
+      text-align: center;
+    }
+    .feedback.correct { color: #1D6569; }
+    .feedback.wrong { color: #d85a30; }
+    .new-btn {
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 16px;
+      border-radius: 10px;
+      border: 2px solid #B9E3E7;
+      background: transparent;
+      color: #1D6569;
+      cursor: pointer;
+    }
+    .new-btn:hover { background: #EAF7F8; }
+    .hint { font-size: 13px; font-weight: 700; color: #888; }
+  </style>
+</head>
+<body>
+<div class="quiz-wrap">
+  <h1>What time is it?</h1>
+
+  <div class="clock-outer">
+    <svg class="clock-svg" viewBox="0 0 290 290" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="faceClip"><circle cx="145" cy="145" r="128"/></clipPath>
+      </defs>
+
+      <!-- clock face -->
+      <circle cx="145" cy="145" r="128" fill="#EAF7F8" stroke="#B9E3E7" stroke-width="4"/>
+
+      <!-- cartoon dogs -->
+      <g clip-path="url(#faceClip)" opacity="0.28">
+
+        <!-- Bluey-style blue heeler, top-left -->
+        <g transform="translate(34, 28)">
+          <ellipse cx="28" cy="52" rx="20" ry="22" fill="#3a7fc1"/>
+          <ellipse cx="28" cy="54" rx="13" ry="14" fill="#c8e6f5"/>
+          <ellipse cx="28" cy="30" rx="17" ry="15" fill="#3a7fc1"/>
+          <ellipse cx="28" cy="37" rx="9" ry="7" fill="#c8e6f5"/>
+          <ellipse cx="28" cy="33" rx="3.5" ry="2.5" fill="#1a1a2e"/>
+          <circle cx="22" cy="27" r="3" fill="white"/>
+          <circle cx="34" cy="27" r="3" fill="white"/>
+          <circle cx="22" cy="27" r="1.5" fill="#1a1a2e"/>
+          <circle cx="34" cy="27" r="1.5" fill="#1a1a2e"/>
+          <ellipse cx="15" cy="20" rx="7" ry="10" fill="#3a7fc1" transform="rotate(-20 15 20)"/>
+          <ellipse cx="41" cy="20" rx="7" ry="10" fill="#3a7fc1" transform="rotate(20 41 20)"/>
+          <ellipse cx="15" cy="21" rx="4" ry="6" fill="#f4c0d1" transform="rotate(-20 15 21)"/>
+          <ellipse cx="41" cy="21" rx="4" ry="6" fill="#f4c0d1" transform="rotate(20 41 21)"/>
+          <rect x="14" y="68" width="9" height="14" rx="4" fill="#3a7fc1"/>
+          <rect x="31" y="68" width="9" height="14" rx="4" fill="#3a7fc1"/>
+          <path d="M48 48 Q62 36 58 26" stroke="#3a7fc1" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <circle cx="23" cy="48" r="3" fill="#2a5fa0" opacity="0.5"/>
+          <circle cx="35" cy="44" r="2" fill="#2a5fa0" opacity="0.5"/>
+        </g>
+
+        <!-- Bingo-style orange heeler, top-right -->
+        <g transform="translate(188, 22)">
+          <ellipse cx="28" cy="52" rx="19" ry="21" fill="#e06030"/>
+          <ellipse cx="28" cy="54" rx="12" ry="13" fill="#f7d4b0"/>
+          <ellipse cx="28" cy="30" rx="16" ry="14" fill="#e06030"/>
+          <ellipse cx="28" cy="37" rx="8" ry="6" fill="#f7d4b0"/>
+          <ellipse cx="28" cy="33" rx="3" ry="2" fill="#1a1a2e"/>
+          <circle cx="22" cy="27" r="2.8" fill="white"/>
+          <circle cx="34" cy="27" r="2.8" fill="white"/>
+          <circle cx="22" cy="27" r="1.4" fill="#1a1a2e"/>
+          <circle cx="34" cy="27" r="1.4" fill="#1a1a2e"/>
+          <ellipse cx="15" cy="20" rx="6" ry="9" fill="#e06030" transform="rotate(-18 15 20)"/>
+          <ellipse cx="41" cy="20" rx="6" ry="9" fill="#e06030" transform="rotate(18 41 20)"/>
+          <ellipse cx="15" cy="21" rx="3.5" ry="5.5" fill="#f4c0d1" transform="rotate(-18 15 21)"/>
+          <ellipse cx="41" cy="21" rx="3.5" ry="5.5" fill="#f4c0d1" transform="rotate(18 41 21)"/>
+          <rect x="14" y="67" width="9" height="13" rx="4" fill="#e06030"/>
+          <rect x="31" y="67" width="9" height="13" rx="4" fill="#e06030"/>
+          <path d="M8 48 Q-6 36 -2 26" stroke="#e06030" stroke-width="6" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- Marshall-style red pup, bottom-center -->
+        <g transform="translate(106, 196)">
+          <ellipse cx="26" cy="42" rx="17" ry="18" fill="#d63030"/>
+          <ellipse cx="26" cy="44" rx="11" ry="11" fill="#f7d4b0"/>
+          <ellipse cx="26" cy="24" rx="16" ry="14" fill="#d63030"/>
+          <ellipse cx="26" cy="30" rx="8" ry="6" fill="#f7d4b0"/>
+          <ellipse cx="26" cy="26" rx="3" ry="2.2" fill="#1a1a2e"/>
+          <circle cx="20" cy="21" r="3" fill="white"/>
+          <circle cx="32" cy="21" r="3" fill="white"/>
+          <circle cx="20" cy="21" r="1.5" fill="#1a1a2e"/>
+          <circle cx="32" cy="21" r="1.5" fill="#1a1a2e"/>
+          <circle cx="14" cy="18" r="3" fill="white" opacity="0.6"/>
+          <circle cx="38" cy="18" r="3" fill="white" opacity="0.6"/>
+          <ellipse cx="12" cy="22" rx="6" ry="10" fill="#d63030" transform="rotate(-10 12 22)"/>
+          <ellipse cx="40" cy="22" rx="6" ry="10" fill="#d63030" transform="rotate(10 40 22)"/>
+          <path d="M20 33 Q26 38 32 33" stroke="#1a1a2e" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <rect x="13" y="56" width="8" height="11" rx="4" fill="#d63030"/>
+          <rect x="28" y="56" width="8" height="11" rx="4" fill="#d63030"/>
+        </g>
+
+      </g>
+
+      <!-- tick marks -->
+      <g id="tickMarks"></g>
+      <!-- hour numbers -->
+      <g id="hourNumbers"></g>
+
+      <!-- center -->
+      <circle cx="145" cy="145" r="6" fill="#1D6569"/>
+      <!-- hour hand pink -->
+      <line id="hourHand" x1="145" y1="145" x2="145" y2="82" stroke="#e879a0" stroke-width="9" stroke-linecap="round"/>
+      <!-- minute hand purple -->
+      <line id="minuteHand" x1="145" y1="145" x2="145" y2="58" stroke="#7c5cbf" stroke-width="5.5" stroke-linecap="round"/>
+      <!-- cap -->
+      <circle cx="145" cy="145" r="4.5" fill="#1D6569"/>
+      <!-- outer ring -->
+      <circle cx="145" cy="145" r="128" fill="none" stroke="#45BFB4" stroke-width="3"/>
+    </svg>
+  </div>
+
+  <p class="hint">Pink hand = hours &nbsp;|&nbsp; Purple hand = minutes</p>
+
+  <div class="controls">
+    <div class="input-row">
+      <input class="time-input" id="answerInput" type="text" placeholder="e.g. 3:27" maxlength="5"/>
+      <button class="check-btn" onclick="checkAnswer()">Check</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <button class="new-btn" onclick="newTime()">New time</button>
+  </div>
+</div>
+
+<script>
+  const cx = 145, cy = 145, r = 128;
+
+  function buildTicks() {
+    const g = document.getElementById('tickMarks');
+    for (let i = 0; i < 60; i++) {
+      const angle = (i / 60) * 2 * Math.PI - Math.PI / 2;
+      const isHour = i % 5 === 0;
+      const inner = isHour ? r - 17 : r - 9;
+      const x1 = cx + inner * Math.cos(angle);
+      const y1 = cy + inner * Math.sin(angle);
+      const x2 = cx + (r - 3) * Math.cos(angle);
+      const y2 = cy + (r - 3) * Math.sin(angle);
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+      line.setAttribute('stroke', isHour ? '#1D6569' : '#45BFB4');
+      line.setAttribute('stroke-width', isHour ? 2.5 : 1.2);
+      g.appendChild(line);
+    }
+  }
+
+  function buildNumbers() {
+    const g = document.getElementById('hourNumbers');
+    for (let h = 1; h <= 12; h++) {
+      const angle = (h / 12) * 2 * Math.PI - Math.PI / 2;
+      const nr = r - 31;
+      const x = cx + nr * Math.cos(angle);
+      const y = cy + nr * Math.sin(angle);
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', x); text.setAttribute('y', y);
+      text.setAttribute('text-anchor', 'middle');
+      text.setAttribute('dominant-baseline', 'central');
+      text.setAttribute('font-size', '16');
+      text.setAttribute('font-weight', '800');
+      text.setAttribute('font-family', 'Nunito, sans-serif');
+      text.setAttribute('fill', '#1D6569');
+      text.textContent = h;
+      g.appendChild(text);
+    }
+  }
+
+  let currentHour = 3, currentMinute = 15;
+
+  function setHands(hour, minute) {
+    const minuteAngle = (minute / 60) * 360 - 90;
+    const hourAngle = ((hour % 12) + minute / 60) / 12 * 360 - 90;
+    function pt(deg, len) {
+      const rad = deg * Math.PI / 180;
+      return [cx + len * Math.cos(rad), cy + len * Math.sin(rad)];
+    }
+    const [hx, hy] = pt(hourAngle, 64);
+    const [mx, my] = pt(minuteAngle, 90);
+    document.getElementById('hourHand').setAttribute('x2', hx);
+    document.getElementById('hourHand').setAttribute('y2', hy);
+    document.getElementById('minuteHand').setAttribute('x2', mx);
+    document.getElementById('minuteHand').setAttribute('y2', my);
+  }
+
+  const praise = [
+    "Great job! You got it!",
+    "That's right! Well done!",
+    "Correct! You're a clock star!",
+    "Yes! Perfect answer!",
+    "Awesome! You read it perfectly!"
+  ];
+  let lastPraise = -1;
+  function getPraise() {
+    let i;
+    do { i = Math.floor(Math.random() * praise.length); } while (i === lastPraise);
+    lastPraise = i;
+    return praise[i];
+  }
+
+  function checkAnswer() {
+    const fb = document.getElementById('feedback');
+    const raw = document.getElementById('answerInput').value.trim();
+    const match = raw.match(/^(\d{1,2}):(\d{2})$/);
+    if (!match) {
+      fb.textContent = 'Try typing like 3:27';
+      fb.className = 'feedback wrong';
+      return;
+    }
+    const h = parseInt(match[1]);
+    const m = parseInt(match[2]);
+    if (h === currentHour && m === currentMinute) {
+      fb.textContent = getPraise();
+      fb.className = 'feedback correct';
+    } else {
+      fb.textContent = 'Try again!';
+      fb.className = 'feedback wrong';
+    }
+  }
+
+  function newTime() {
+    currentHour = Math.floor(Math.random() * 12) + 1;
+    currentMinute = Math.floor(Math.random() * 60);
+    setHands(currentHour, currentMinute);
+    document.getElementById('answerInput').value = '';
+    const fb = document.getElementById('feedback');
+    fb.textContent = '';
+    fb.className = 'feedback';
+  }
+
+  document.getElementById('answerInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkAnswer();
+  });
+
+  buildTicks();
+  buildNumbers();
+  newTime();
+</script>
+</body>
+</html>
